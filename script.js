@@ -13,6 +13,59 @@ function setupMenu() {
     });
 }
 
+async function setupAuth() {
+    const loginSection = document.getElementById("loginSection");
+    const recipeSection = document.getElementById("recipeSection");
+    if (!loginSection || !recipeSection) return;
+
+    const loginForm = document.getElementById("loginForm");
+    const loginBtn = document.getElementById("loginBtn");
+    const loginMessage = document.getElementById("loginMessage");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function showCorrectView(session) {
+        if (session) {
+            loginSection.style.display = "none";
+            recipeSection.style.display = "block";
+        } else {
+            loginSection.style.display = "block";
+            recipeSection.style.display = "none";
+        }
+    }
+
+    const { data: { session } } = await db.auth.getSession();
+    showCorrectView(session);
+
+    loginForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const email = document.getElementById("loginEmail").value.trim();
+        const password = document.getElementById("loginPassword").value;
+
+        loginBtn.disabled = true;
+        loginBtn.textContent = "កំពុងចូល... (Signing in...)";
+        loginMessage.textContent = "";
+
+        const { data, error } = await db.auth.signInWithPassword({ email, password });
+
+        loginBtn.disabled = false;
+        loginBtn.textContent = "ចូលប្រើ (Sign In)";
+
+        if (error) {
+            loginMessage.style.color = "crimson";
+            loginMessage.textContent = "អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ! (Wrong email or password!)";
+            return;
+        }
+
+        loginForm.reset();
+        showCorrectView(data.session);
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+        await db.auth.signOut();
+        showCorrectView(null);
+    });
+}
+
 function setupSubmitForm() {
     const form = document.getElementById("recipeForm");
     if (!form) return;
@@ -38,12 +91,12 @@ function setupSubmitForm() {
                 title,
                 category,
                 description,
-                image_url: imageUrl || null,
+                image_url: imageUrl || null
             }
         ]);
 
         submitBtn.disabled = false;
-        submitBtn.textContent = "រក្សាទុកមុខម្ហូប (Save Recipe)";
+        submitBtn.textContent = "រក្សាទុក (Save)";
 
         if (error) {
             message.style.color = "crimson";
@@ -59,11 +112,12 @@ function setupSubmitForm() {
 
         const link = document.createElement("a");
         link.href = `categories/${category}.html`;
-        link.textContent = "ចុចទីនេះដើម្បីមើល →";
+        link.textContent = "ចុចទីនេះដើម្បីមើល";
         link.style.color = "rgb(42, 14, 52)";
         message.appendChild(link);
     });
 }
+
 const DEFAULT_IMAGES = {
     soup: "../img.src/សម្ល​ ការី.jpg",
     fried: "../img.src/fried.jpg",
@@ -77,6 +131,9 @@ function isSafeUrl(url) {
 async function loadCategoryRecipes() {
     const section = document.querySelector(".recipe-section[data-category]");
     if (!section) return;
+
+    const { data: { session } } = await db.auth.getSession();
+    const isOwner = Boolean(session);
 
     const category = section.dataset.category;
     const { data, error } = await db
@@ -110,29 +167,34 @@ async function loadCategoryRecipes() {
         viewBtn.href = "#";
         viewBtn.textContent = "View Recipes";
 
-        const deleteBtn = document.createElement("button");
-        deleteBtn.type = "button";
-        deleteBtn.className = "delete-btn";
-        deleteBtn.textContent = "លុបចោល (Delete)";
+        card.append(img, title, desc, viewBtn);
 
-        deleteBtn.addEventListener("click", async () => {
-            const ok = confirm(`តើអ្នកប្រាកដជាចង់លុប "${recipe.title}" មែនទេ?\n(Are you sure you want to delete this recipe?)`);
-            if (!ok) return;
+        // Only show Delete button to you and your boyfriend when logged in
+        if (isOwner) {
+            const deleteBtn = document.createElement("button");
+            deleteBtn.type = "button";
+            deleteBtn.className = "delete-btn";
+            deleteBtn.textContent = "លុបចោល (Delete)";
 
-            const { error: deleteError } = await db
-                .from("recipes")
-                .delete()
-                .eq("id", recipe.id);
+            deleteBtn.addEventListener("click", async () => {
+                const ok = confirm(`តើអ្នកប្រាកដថាចង់លុបវា "${recipe.title}" មែនទេ?\n(Are you sure you that want to delete this recipe?)`);
+                if (!ok) return;
 
-            if (deleteError) {
-                alert("មិនអាចលុបបានទេ៖ " + deleteError.message);
-                return;
-            }
+                const { error: deleteError } = await db
+                    .from("recipes")
+                    .delete()
+                    .eq("id", recipe.id);
 
-            card.remove();
-        });
+                if (deleteError) {
+                    alert("មិនអាចលុបបានទេ៖ " + deleteError.message);
+                    return;
+                }
 
-        card.append(img, title, desc, viewBtn, deleteBtn);
+                card.remove();
+            });
+
+            card.appendChild(deleteBtn);
+        }
 
         if (backHomeBtn) {
             section.insertBefore(card, backHomeBtn);
@@ -141,8 +203,10 @@ async function loadCategoryRecipes() {
         }
     });
 }
+
 document.addEventListener("DOMContentLoaded", () => {
     setupMenu();
+    setupAuth();
     setupSubmitForm();
     loadCategoryRecipes();
 });

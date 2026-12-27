@@ -279,18 +279,21 @@ header{
     color: rgb(42, 14, 52);
     font-size: 28px;
 }
-#recipeForm{
+#recipeForm,
+#loginForm{
     display: flex;
     flex-direction: column;
     gap: 14px;
 }
-#recipeForm label{
+#recipeForm label,
+#loginForm label{
     font-size: 19px;
     font-weight: 600;
     color: #222;
 }
 #recipeForm input,
-#recipeForm select{
+#recipeForm select,
+#loginForm input{
     width: 100%;
     padding: 14px;
     border: 2px solid #ccc;
@@ -302,7 +305,8 @@ header{
     min-height: 120px;
     resize: vertical;
 }
-#recipeForm button{
+#recipeForm button,
+#loginForm button{
     margin-top: 10px;
     padding: 16px;
     background: rgb(42, 14, 52);
@@ -311,22 +315,41 @@ header{
     border-radius: 8px;
     font-family: 'Kantumruy Pro', sans-serif;
     font-size: 20px;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
 }
-#recipeForm button:hover{
+#recipeForm button:hover,
+#loginForm button:hover{
     background: rgb(70, 35, 80);
 }
-#recipeForm button:disabled{
+#recipeForm button:disabled,
+#loginForm button:disabled{
     opacity: 0.6;
     cursor: not-allowed;
 }
-#message{
+#message,
+#loginMessage{
     text-align: center;
     margin-top: 20px;
     font-size: 20px;
     font-weight: 600;
     line-height: 1.6;
+}
+.logout-btn{
+    display: block;
+    margin: 25px auto 0;
+    padding: 10px 22px;
+    background: #eee;
+    color: #333;
+    border: none;
+    border-radius: 8px;
+    font-family: 'Kantumruy Pro', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.logout-btn:hover{
+    background: #ddd;
 }
 .delete-btn{
     position: absolute;
