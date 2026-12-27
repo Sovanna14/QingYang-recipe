@@ -1,0 +1,20 @@
+{
+    "name": "Meow Recipe",
+    "short_name": "Meow Recipe",
+    "start_url": "index.html",
+    "display": "standalone",
+    "background_color": "#efefcf",
+    "theme_color": "#2a0e34",
+    "icons": [
+        {
+            "src": "img.src/app-icon.png",
+            "sizes": "192x192",
+            "type": "image/png"
+        },
+        {
+            "src": "img.src/app-icon.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
