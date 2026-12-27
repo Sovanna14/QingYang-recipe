@@ -14,12 +14,13 @@
         <div class="container">
             <h1 class="logo">Meow Recipe</h1>
             <nav>
-                <div class="menu-icon">&#9776;</div>
-                <ul class="nav-list">
-                    <li>Home</li>
-                    <li>About</li>
-                    <li>Recipes</li>
-                    <li>Meow</li>
+                <div class="menu-icon" id="menuIcon">&#9776;</div>
+                <ul class="nav-list" id="navList">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="categories/soup.html">សម្ល (Soup)</a></li>
+                    <li><a href="categories/fried.html">ម្ហូបឆា (Fried)</a></li>
+                    <li><a href="categories/dessert.html">បង្អែម (Dessert)</a></li>
+                    <li><a href="submit.html">+ សូមបន្ថែមមុខម្ហូបថ្មី (Add New Recipe)</a></li>
                 </ul>
             </nav>
         </div>
@@ -67,6 +68,7 @@
             </a>
         </div>
     </section>
-    <script src="script.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+        <script src="script.js"></script>
 </body>
         

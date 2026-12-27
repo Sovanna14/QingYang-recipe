@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;500;600;700&family=Battambang:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <title>Add New Recipe!</title>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1 class="logo">Meow Recipe</h1>
+            <nav>
+                <div class="menu-icon" id="menuIcon">&#9776;</div>
+                <ul class="nav-list" id="navList">
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="categories/soup.html">សម្ល (Soup)</a></li>
+                    <li><a href="categories/fried.html">ម្ហូបឆា (Fried)</a></li>
+                    <li><a href="categories/dessert.html">បង្អែម (Dessert)</a></li>
+                    <li><a href="submit.html">+ សូមបន្ថែមមុខម្ហូបថ្មី (Add New Recipe)</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <section class="submit-section">
+        <h1>ខ្ញុំចង់បន្ថែមមុខម្ហូបថ្មី! (Add New Recipe!)</h1>
+        <form id="recipeForm">
+            <label for="title">ឈ្មោះម្ហូប (Recipe Name)</label>
+            <input type="text" id="title" placeholder="ឧទាហរណ៏៖ សម្លកកូរ" required>
+            <label for="category">ប្រភេទម្ហូប (Category)</label>
+            <select id="category" required>
+                <option value="soup">សម្ល (Soup)</option>
+                <option value="fried">ម្ហូបឆា (Fried)</option>
+                <option value="dessert">បង្អែម (Dessert)</option>
+            </select>
+
+            <label for="description">ចំណាំ (Note)</label>
+            <input type="text" id="description" value="yum yum">
+            <label for="imageUrl">លីងរូបភាព (Image Link)</label>
+            <input type="url" id="imageUrl" placeholder="https://example.com/food.jpg">
+            <button type="submit" id="submitBtn">រក្សាទុក (Save)</button>
+        </form>
+        <div id="message"></div>
+    </section>
+    <a href="index.html" class="button-back-home">←Home</a>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="script.js"></script>
+</body>
+</html>
