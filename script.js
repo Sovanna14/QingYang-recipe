@@ -204,10 +204,151 @@ async function loadCategoryRecipes() {
         }
     });
 }
+const SEARCH_SOURCES = [
+    { category: "soup", label: "សម្ល (Soup)", url: "categories/soup.html" },
+    { category: "fried", label: "ម្ហូបឆា (Fried)", url: "categories/fried.html" },
+    { category: "dessert", label: "បង្អែម (Dessert)", url: "categories/dessert.html" },
+    { category: "snack", label: "អាហារពេលព្រឹក និងអាហារសម្រន់", url: "categories/snack.html" }
+];
 
+function cleanText(text) {
+    return (text || "").replace(/\u200b/g, "").toLowerCase().trim();
+}
+
+async function getAllRecipesForSearch() {
+    const allRecipes = [];
+
+    // 1. Read recipes written inside soup.html, fried.html, dessert.html, snack.html
+    for (const src of SEARCH_SOURCES) {
+        try {
+            const res = await fetch(src.url);
+            if (!res.ok) continue;
+            const html = await res.text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+
+            doc.querySelectorAll(".recipe-card").forEach((card) => {
+                const title = card.querySelector("h2")?.textContent.trim();
+                const desc = card.querySelector("p")?.textContent.trim() || "yum yum";
+                const rawImg = card.querySelector("img")?.getAttribute("src") || "";
+                const image = rawImg.startsWith("../") ? rawImg.slice(3) : rawImg;
+
+                if (title) {
+                    allRecipes.push({
+                        title,
+                        description: desc,
+                        image,
+                        categoryLabel: src.label,
+                        categoryUrl: src.url
+                    });
+                }
+            });
+        } catch (err) {
+            console.log("Could not read", src.url);
+        }
+    }
+
+    // 2. Also read newly added recipes from Supabase
+    const { data, error } = await db.from("recipes").select("*");
+    if (!error && data) {
+        data.forEach((recipe) => {
+            const src = SEARCH_SOURCES.find((s) => s.category === recipe.category);
+            const fallbackImg = (DEFAULT_IMAGES[recipe.category] || "").replace("../", "");
+            allRecipes.push({
+                title: recipe.title,
+                description: recipe.description || "yum yum",
+                image: isSafeUrl(recipe.image_url) ? recipe.image_url : fallbackImg,
+                categoryLabel: src ? src.label : recipe.category,
+                categoryUrl: src ? src.url : "index.html"
+            });
+        });
+    }
+
+    return allRecipes;
+}
+
+function setupSearch() {
+    const form = document.getElementById("searchForm");
+    const input = document.getElementById("searchInput");
+    const box = document.getElementById("searchbox");
+    if (!form || !input || !box) return;
+
+    let cachedRecipes = null;
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const query = cleanText(input.value);
+        box.textContent = "";
+
+        if (!query) return;
+
+        if (!cachedRecipes) {
+            box.textContent = "សូមចាំបន្តិចណាស់! កំពុងស្វែងរក... (Please Wait, Searching...)";
+            cachedRecipes = await getAllRecipesForSearch();
+            box.textContent = "";
+        }
+
+        const matches = cachedRecipes.filter((r) =>
+            cleanText(r.title).includes(query) || cleanText(r.description).includes(query)
+        );
+
+        const header = document.createElement("div");
+        header.className = "search-results-header";
+
+        const heading = document.createElement("h2");
+        heading.textContent = `ចេញហើយៗ "${input.value.trim()}" (${matches.length})`;
+
+        const clearBtn = document.createElement("button");
+        clearBtn.type = "button";
+        clearBtn.className = "clear-search-btn";
+        clearBtn.textContent = "បិទ (Clear)";
+        clearBtn.addEventListener("click", () => {
+            input.value = "";
+            box.textContent = "";
+        });
+
+        header.append(heading, clearBtn);
+        box.appendChild(header);
+
+        if (matches.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "search-empty";
+            empty.textContent = "រកមិនឃើញមុខម្ហូបនេះទេ! (Not added yet)";
+            box.appendChild(empty);
+            return;
+        }
+
+        const grid = document.createElement("div");
+        grid.className = "recipe-section";
+
+        matches.forEach((recipe) => {
+            const card = document.createElement("div");
+            card.className = "recipe-card";
+
+            const img = document.createElement("img");
+            img.src = recipe.image;
+            img.alt = recipe.title;
+
+            const title = document.createElement("h2");
+            title.textContent = recipe.title;
+
+            const desc = document.createElement("p");
+            desc.textContent = recipe.categoryLabel;
+
+            const link = document.createElement("a");
+            link.href = recipe.categoryUrl;
+            link.textContent = "ចូលមើល (Open)";
+
+            card.append(img, title, desc, link);
+            grid.appendChild(card);
+        });
+
+        box.appendChild(grid);
+    });
+}
 document.addEventListener("DOMContentLoaded", () => {
     setupMenu();
     setupAuth();
     setupSubmitForm();
     loadCategoryRecipes();
+    setupSearch();
 });

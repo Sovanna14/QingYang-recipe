@@ -74,23 +74,63 @@ nav ul li{
 
 .search-box input{
     width: 70%;
-    padding: 10px;
+    padding: 12px 14px;
     outline: none;
     border: 0;
     border-radius: 5px 0 0 5px;
-    font-size: 1rem;
-    border: 1px rgb(60, 193, 234);
+    font-family: 'Kantumruy Pro', sans-serif;
+    font-size: 18px;;
 }
 .search-box button{
 
-    padding: 10px 20px;
+    padding: 12px 20px;
     outline: none;
     border: 0;
     border-radius: 0px 5px 5px 0px;
-    font-size: 1rem;
+    font-size: 18px;
     background: rgb(42, 14, 52);
     color: white;
     cursor: pointer;
+}
+.search-box button:hover{
+    background: rgb(2, 2, 74);
+}
+.search-results{
+    width: 90%;
+    margin: 30px auto 0;
+}
+.search-results-header{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+.search-results-header h2{
+    font-size: 22px;
+    color: rgb(42, 14, 52);
+}
+.clear-search-btn{
+    padding: 8px 16px;
+    background: rgb(42, 14, 52);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Kantumruy Pro', sans-serif;
+    font-size: 16px;
+    cursor: pointer;
+}
+.clear-search-btn:hover{
+    background: rgb(2, 2, 74);
+}
+.search-empty{
+    background: white;
+    padding: 24px;
+    border-radius: 8px;
+    text-align: center;
+    font-size: 20px;
+    color: rgb(42, 14, 52);
 }
 .categories{
     padding: 50px 0;
@@ -114,11 +154,15 @@ nav ul li{
     border: 1px solid white;
     overflow: hidden;
     box-shadow: 0 5px 8px rgb(245, 246, 181);
+    transition: transform 0.3s ease, box-shadow 0.3s ease, color 0.2s ease;
     transition: transform 0.3s ease, box-shadow 0.3s ease;
+    color: rgb(42, 14, 52);
 }
-.category-card:hover{
+.category-card:hover,
+.category-card:active{
     transform: translateY(-8px);
     box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+    color: rgb(2, 2, 74);
 }
 .category-card img{
     width: 100%;
