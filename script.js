@@ -121,7 +121,8 @@ function setupSubmitForm() {
 const DEFAULT_IMAGES = {
     soup: "../img.src/សម្ល​ ការី.jpg",
     fried: "../img.src/fried.jpg",
-    dessert: "../img.src/dessert.jpg"
+    dessert: "../img.src/dessert.jpg",
+    snack: "../img.src/នំញ្ចុក សម្លរប្រហើរ.jpg"
 };
 
 function isSafeUrl(url) {
