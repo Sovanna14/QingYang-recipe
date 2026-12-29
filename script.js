@@ -270,44 +270,41 @@ function setupSearch() {
     const form = document.getElementById("searchForm");
     const input = document.getElementById("searchInput");
     const box = document.getElementById("searchbox");
+    const wrapper = document.querySelector(".search-wrapper");
     if (!form || !input || !box) return;
 
     let cachedRecipes = null;
 
-    form.addEventListener("submit", async (event) => {
-        event.preventDefault();
+    async function runSearch() {
         const query = cleanText(input.value);
         box.textContent = "";
 
         if (!query) return;
 
         if (!cachedRecipes) {
-            box.textContent = "សូមចាំបន្តិចណាស់! កំពុងស្វែងរក... (Please Wait, Searching...)";
+            const loading = document.createElement("div");
+            loading.className = "search-empty";
+            loading.textContent = "សូមចាំបន្តិចណាស់! កំពុងស្វែងរក...";
+            box.appendChild(loading);
             cachedRecipes = await getAllRecipesForSearch();
             box.textContent = "";
         }
 
-        const matches = cachedRecipes.filter((r) =>
-            cleanText(r.title).includes(query) || cleanText(r.description).includes(query)
-        );
+        // Recipes that START with what you typed go first, then other matches
+        const startsWithMatches = [];
+        const containsMatches = [];
 
-        const header = document.createElement("div");
-        header.className = "search-results-header";
-
-        const heading = document.createElement("h2");
-        heading.textContent = `ចេញហើយៗ "${input.value.trim()}" (${matches.length})`;
-
-        const clearBtn = document.createElement("button");
-        clearBtn.type = "button";
-        clearBtn.className = "clear-search-btn";
-        clearBtn.textContent = "បិទ (Clear)";
-        clearBtn.addEventListener("click", () => {
-            input.value = "";
-            box.textContent = "";
+        cachedRecipes.forEach((r) => {
+            const title = cleanText(r.title);
+            const desc = cleanText(r.description);
+            if (title.startsWith(query)) {
+                startsWithMatches.push(r);
+            } else if (title.includes(query) || desc.includes(query)) {
+                containsMatches.push(r);
+            }
         });
 
-        header.append(heading, clearBtn);
-        box.appendChild(header);
+        const matches = [...startsWithMatches, ...containsMatches];
 
         if (matches.length === 0) {
             const empty = document.createElement("div");
@@ -317,32 +314,54 @@ function setupSearch() {
             return;
         }
 
-        const grid = document.createElement("div");
-        grid.className = "recipe-section";
+        matches.slice(0, 8).forEach((recipe) => {
+            const item = document.createElement("a");
+            item.className = "search-item";
+            item.href = recipe.categoryUrl;
 
-        matches.forEach((recipe) => {
-            const card = document.createElement("div");
-            card.className = "recipe-card";
+            const left = document.createElement("div");
+            left.className = "search-item-left";
 
-            const img = document.createElement("img");
-            img.src = recipe.image;
-            img.alt = recipe.title;
+            const icon = document.createElement("span");
+            icon.className = "search-item-icon";
+            icon.textContent = "🔍";
 
-            const title = document.createElement("h2");
+            const textWrap = document.createElement("div");
+
+            const title = document.createElement("div");
+            title.className = "search-item-title";
             title.textContent = recipe.title;
 
-            const desc = document.createElement("p");
-            desc.textContent = recipe.categoryLabel;
+            const cat = document.createElement("div");
+            cat.className = "search-item-cat";
+            cat.textContent = recipe.categoryLabel;
 
-            const link = document.createElement("a");
-            link.href = recipe.categoryUrl;
-            link.textContent = "ចូលមើល (Open)";
+            textWrap.append(title, cat);
+            left.append(icon, textWrap);
 
-            card.append(img, title, desc, link);
-            grid.appendChild(card);
+            const thumb = document.createElement("img");
+            thumb.className = "search-item-thumb";
+            thumb.src = recipe.image;
+            thumb.alt = recipe.title;
+
+            item.append(left, thumb);
+            box.appendChild(item);
         });
+    }
 
-        box.appendChild(grid);
+    input.addEventListener("input", runSearch);
+    input.addEventListener("focus", runSearch);
+
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        runSearch();
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener("click", (event) => {
+        if (wrapper && !wrapper.contains(event.target)) {
+            box.textContent = "";
+        }
     });
 }
 document.addEventListener("DOMContentLoaded", () => {
