@@ -322,10 +322,6 @@ function setupSearch() {
             const left = document.createElement("div");
             left.className = "search-item-left";
 
-            const icon = document.createElement("span");
-            icon.className = "search-item-icon";
-            icon.textContent = "🔍";
-
             const textWrap = document.createElement("div");
 
             const title = document.createElement("div");
@@ -337,7 +333,7 @@ function setupSearch() {
             cat.textContent = recipe.categoryLabel;
 
             textWrap.append(title, cat);
-            left.append(icon, textWrap);
+            left.append(textWrap);
 
             const thumb = document.createElement("img");
             thumb.className = "search-item-thumb";
